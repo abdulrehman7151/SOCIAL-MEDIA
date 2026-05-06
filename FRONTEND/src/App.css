@@ -88,6 +88,51 @@ body {
     cursor: pointer;
 }
 
+/* We style post menu trigger as icon-only button to match existing three-dots look. */
+.post-menu-trigger {
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* We keep post options menu compact and anchored to top-right of each card header. */
+.post-menu {
+    position: absolute;
+    top: 22px;
+    right: 0;
+    z-index: 8;
+    background: #fff;
+    border: 1px solid #dbdbdb;
+    border-radius: 8px;
+    min-width: 130px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+/* We use readable menu item styles for touch and mouse users. */
+.post-menu-item {
+    width: 100%;
+    border: none;
+    background: #fff;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* We color delete item red to indicate destructive action. */
+.post-menu-item.delete {
+    color: #d93025;
+    font-weight: 600;
+}
+
+.post-menu-item:hover {
+    background: #fafafa;
+}
+
 .post-image {
     width: 100%;
     aspect-ratio: 1 / 1;
@@ -727,6 +772,58 @@ body {
     aspect-ratio: 1;
     border-radius: 8px;
     overflow: hidden;
+    background: #fafafa;
+}
+
+/* We anchor three-dots button on each profile post tile for quick actions. */
+.profile-post-menu-btn {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 6;
+    border: none;
+    background: rgba(0, 0, 0, 0.45);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* We show dropdown menu above tile so delete action remains visible. */
+.profile-post-menu {
+    position: absolute;
+    top: 30px;
+    right: 6px;
+    z-index: 7;
+    min-width: 120px;
+    background: #fff;
+    border: 1px solid #dbdbdb;
+    border-radius: 8px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    overflow: hidden;
+}
+
+/* We keep profile post menu item styles consistent with other menus in app. */
+.profile-post-menu-item {
+    width: 100%;
+    border: none;
+    background: #fff;
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* We use red color to indicate permanent delete action clearly. */
+.profile-post-menu-item.delete {
+    color: #d93025;
+    font-weight: 600;
+}
+
+.profile-post-menu-item:hover {
     background: #fafafa;
 }
 

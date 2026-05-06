@@ -18,10 +18,15 @@ export default function UploadSection({ post, setpost }) {
         const file = e.target.files[0];
 
         if (file) {
-            setpost((prev) => ({
-                ...prev,
-                image: URL.createObjectURL(file)
-            }));
+            // Convert file to base64 data URL for persistent storage
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                setpost((prev) => ({
+                    ...prev,
+                    image: event.target.result // Store as base64 data URL
+                }));
+            };
+            reader.readAsDataURL(file);
         }
     };
 

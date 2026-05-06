@@ -7,6 +7,7 @@ export default function Profilepage() {
     const navigate = useNavigate();
 
     const [isEditing, setIsEditing] = useState(false);
+    
 
     const [profileData, setProfileData] = useState({
         name: "",
@@ -19,6 +20,8 @@ export default function Profilepage() {
     const [userPosts, setUserPosts] = useState([]);
 
     const [loading, setLoading] = useState(true);
+    // We track which post menu is open so only one three-dots dropdown is visible at a time.
+    const [activePostMenuId, setActivePostMenuId] = useState(null);
 
     const [userId, setUserId] = useState(null);
 
@@ -83,11 +86,15 @@ export default function Profilepage() {
     const handleProfilePicChange = (e) => {
         const file = e.target.files[0];
         if (file) {
-            const previewUrl = URL.createObjectURL(file);
-            setProfileData(prev => ({
-                ...prev,
-                profilePic: previewUrl
-            }));
+            // We use base64 conversion so image persists after page refresh or backend save.
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                setProfileData(prev => ({
+                    ...prev,
+                    profilePic: event.target.result
+                }));
+            };
+            reader.readAsDataURL(file);
         }
     };
 
@@ -113,6 +120,30 @@ export default function Profilepage() {
         } catch (error) {
             console.error("Error updating profile:", error);
             alert("Failed to update profile");
+        }
+    };
+
+    const handleDeletePostFromProfile = async (postId) => {
+        try {
+            // We read token because delete-post API is protected and needs authentication.
+            const token = localStorage.getItem("token");
+            if (!token) {
+                alert("Please sign in first.");
+                return;
+            }
+
+            await axios.delete(`http://localhost:3000/api/posts/${postId}`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
+
+            // We update profile grid immediately so deleted post disappears without page reload.
+            setUserPosts((prev) => prev.filter((singlePost) => singlePost._id !== postId));
+            setActivePostMenuId(null);
+        } catch (error) {
+            console.error("Error deleting profile post:", error);
+            alert("Failed to delete post");
         }
     };
 
@@ -302,6 +333,31 @@ export default function Profilepage() {
                     {userPosts.length > 0 ? (
                         userPosts.map((post) => (
                             <div key={post._id} className="post-grid-item">
+                                {/* We provide per-post options menu so user can delete from profile grid directly. */}
+                                <button
+                                    type="button"
+                                    className="profile-post-menu-btn"
+                                    onClick={() => setActivePostMenuId((prev) => (prev === post._id ? null : post._id))}
+                                    aria-label="Post options"
+                                >
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff">
+                                        <circle cx="12" cy="5" r="2" />
+                                        <circle cx="12" cy="12" r="2" />
+                                        <circle cx="12" cy="19" r="2" />
+                                    </svg>
+                                </button>
+                                {/* We only open the menu for the selected post to keep UI clean and predictable. */}
+                                {activePostMenuId === post._id && (
+                                    <div className="profile-post-menu">
+                                        <button
+                                            type="button"
+                                            className="profile-post-menu-item delete"
+                                            onClick={() => handleDeletePostFromProfile(post._id)}
+                                        >
+                                            Delete post
+                                        </button>
+                                    </div>
+                                )}
                                 <div className="post-grid-image">
                                     {post.image ? (
                                         <img

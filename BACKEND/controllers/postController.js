@@ -87,9 +87,43 @@ const deletePost = async (req, res) => {
   }
 };
 
+const toggleLikePost = async (req, res) => {
+  try {
+    const postId = req.params.postId;
+    const userId = req.user.id;
+
+    const post = await PostSchema.findById(postId);
+    if (!post) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+
+    // We check if current user already liked this post to decide add/remove behavior.
+    const alreadyLiked = post.likes.some((likedUserId) => String(likedUserId) === String(userId));
+
+    if (alreadyLiked) {
+      // We remove like when user taps like again (toggle behavior).
+      post.likes = post.likes.filter((likedUserId) => String(likedUserId) !== String(userId));
+    } else {
+      // We add like when user has not liked the post yet.
+      post.likes.push(userId);
+    }
+
+    await post.save();
+
+    res.status(200).json({
+      message: alreadyLiked ? "Post unliked" : "Post liked",
+      likes: post.likes,
+      likesCount: post.likes.length,
+    });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
 module.exports = {
   createPost,
   getUserPosts,
   getAllPosts,
   deletePost,
+  toggleLikePost,
 };
